@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kalkulyator</title>
+<link href="https://fonts.googleapis.com/css2?family=Cabinet+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{
+  background:#0f0c1a;
+  min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Cabinet Grotesk',sans-serif;
+}
+body::before{
+  content:'';position:fixed;inset:0;
+  background:radial-gradient(ellipse at 60% 40%,rgba(123,92,250,.15) 0%,transparent 60%),
+             radial-gradient(ellipse at 20% 80%,rgba(232,255,87,.06) 0%,transparent 50%);
+  pointer-events:none;
+}
+.calc{
+  width:320px;
+  background:#1a1630;
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:28px;
+  overflow:hidden;
+  box-shadow:0 32px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.04);
+}
+.screen{
+  padding:1.75rem 1.5rem 1.25rem;
+  background:linear-gradient(135deg,#1f1a3a 0%,#16122c 100%);
+  border-bottom:1px solid rgba(255,255,255,.06);
+  min-height:130px;
+  display:flex;flex-direction:column;justify-content:flex-end;
+  position:relative;overflow:hidden;
+}
+.screen::before{
+  content:'';position:absolute;top:-30px;right:-30px;
+  width:120px;height:120px;
+  background:radial-gradient(circle,rgba(123,92,250,.2) 0%,transparent 70%);
+}
+.expr{
+  font-size:.85rem;color:rgba(255,255,255,.3);
+  text-align:right;min-height:1.4rem;
+  letter-spacing:.02em;margin-bottom:.3rem;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.display{
+  font-size:2.8rem;font-weight:800;
+  color:#fff;text-align:right;
+  letter-spacing:-.03em;line-height:1;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  transition:font-size .15s;
+}
+.btns{
+  padding:1.1rem;
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:.6rem;
+}
+button{
+  height:64px;border:none;border-radius:16px;
+  font-family:'Cabinet Grotesk',sans-serif;
+  font-size:1.1rem;font-weight:700;
+  cursor:pointer;
+  transition:transform .1s,box-shadow .15s;
+  position:relative;overflow:hidden;
+}
+button::after{content:'';position:absolute;inset:0;background:rgba(255,255,255,0);transition:background .15s;}
+button:hover::after{background:rgba(255,255,255,.06);}
+button:active{transform:scale(.92);}
+.bn{background:#252040;color:#f0eeff;box-shadow:0 2px 8px rgba(0,0,0,.3);}
+.bo{background:#2e2550;color:#c8b4ff;box-shadow:0 2px 8px rgba(0,0,0,.3);}
+.be{background:linear-gradient(135deg,#7b5cfa 0%,#5a3fd4 100%);color:#fff;box-shadow:0 4px 20px rgba(123,92,250,.4);}
+.be:hover{box-shadow:0 6px 28px rgba(123,92,250,.6);}
+.bc{background:rgba(232,255,87,.1);color:#e8ff57;}
+.bc:hover{background:rgba(232,255,87,.15);}
+.bz{grid-column:span 2;}
+</style>
+</head>
+<body>
+<div class="calc">
+  <div class="screen">
+    <div class="expr" id="expr"></div>
+    <div class="display" id="display">0</div>
+  </div>
+  <div class="btns">
+    <button class="bc" onclick="cl()">C</button>
+    <button class="bo" onclick="sign()">+/−</button>
+    <button class="bo" onclick="pct()">%</button>
+    <button class="bo" onclick="op('/')">÷</button>
+
+    <button class="bn" onclick="num('7')">7</button>
+    <button class="bn" onclick="num('8')">8</button>
+    <button class="bn" onclick="num('9')">9</button>
+    <button class="bo" onclick="op('*')">×</button>
+
+    <button class="bn" onclick="num('4')">4</button>
+    <button class="bn" onclick="num('5')">5</button>
+    <button class="bn" onclick="num('6')">6</button>
+    <button class="bo" onclick="op('-')">−</button>
+
+    <button class="bn" onclick="num('1')">1</button>
+    <button class="bn" onclick="num('2')">2</button>
+    <button class="bn" onclick="num('3')">3</button>
+    <button class="bo" onclick="op('+')">+</button>
+
+    <button class="bn bz" onclick="num('0')">0</button>
+    <button class="bn" onclick="dot()">.</button>
+    <button class="be" onclick="eq()">=</button>
+  </div>
+</div>
+
+<script>
+let s="", prevOp="", fresh=false;
+const D=document.getElementById("display");
+const E=document.getElementById("expr");
+
+function show(v){
+  let t=String(v);
+  if(t.length>12) t=parseFloat(parseFloat(t).toPrecision(10)).toString();
+  D.textContent=t;
+  D.style.fontSize=t.length>9?"1.6rem":t.length>7?"2rem":"2.8rem";
+}
+
+function num(n){
+  if(fresh){s="";fresh=false;}
+  if(s.length>=12)return;
+  s+=n; show(s);
+}
+
+function dot(){
+  if(fresh){s="0";fresh=false;}
+  if(!s)s="0";
+  if(!s.includes(".")){s+=".";show(s);}
+}
+
+function op(o){
+  if(s===""&&prevOp){prevOp=o;return;}
+  if(s!==""){
+    s+=o;
+    E.textContent=s.replace(/\*/g,"×").replace(/\//g,"÷");
+    prevOp=o; s=""; fresh=false;
+  }
+}
+
+function eq(){
+  const full=E.textContent.replace(/×/g,"*").replace(/÷/g,"/")+s;
+  if(!full||full===s)return;
+  try{
+    E.textContent=full.replace(/\*/g,"×").replace(/÷/g,"÷")+" =";
+    const r=Function('"use strict";return('+full+')')();
+    const rounded=Math.round(r*1e10)/1e10;
+    show(rounded); s=String(rounded); prevOp=""; fresh=true;
+  }catch{show("Xato");s="";}
+}
+
+function cl(){s="";prevOp="";fresh=false;show("0");E.textContent="";}
+
+function sign(){
+  if(!s||s==="0")return;
+  s=s.startsWith("-")?s.slice(1):"-"+s; show(s);
+}
+
+function pct(){
+  if(!s)return;
+  s=String(parseFloat(s)/100); show(s);
+}
+
+document.addEventListener("keydown",e=>{
+  if(e.key>="0"&&e.key<="9")num(e.key);
+  else if(e.key===".")dot();
+  else if("+-*/".includes(e.key))op(e.key);
+  else if(e.key==="Enter"||e.key==="=")eq();
+  else if(e.key==="Escape")cl();
+  else if(e.key==="%")pct();
+  else if(e.key==="Backspace"){
+    if(fresh){cl();return;}
+    s=s.slice(0,-1); show(s||"0");
+  }
+});
+</script>
+</body>
+</html>
